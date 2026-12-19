@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use DynAttn or the replication code, please cite the working paper below."
+type: software
+title: "DynAttn"
+repository-code: "https://github.com/siacus/DynAttn"
+authors:
+  - family-names: "Iacus"
+    given-names: "Stefano M."
+  - family-names: "Qi"
+    given-names: "Haodong"
+preferred-citation:
+  type: article
+  title: "Beyond Attention: A Probabilistic Transformer Architecture for Time-series Analysis"
+  authors:
+    - family-names: "Iacus"
+      given-names: "Stefano M."
+    - family-names: "Qi"
+      given-names: "Haodong"
+    - family-names: "Carammia"
+      given-names: "Marcello"
+    - family-names: "Juneau"
+      given-names: "Thomas"
+  journal: "arXiv preprint arXiv:2512.21435"
+  year: 2026
+  doi: "10.48550/arXiv.2512.21435"
+  url: "https://arxiv.org/abs/2512.21435"

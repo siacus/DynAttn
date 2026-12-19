@@ -1,12 +1,12 @@
 # DynAttn
 
-Replication code for **Beyond Attention: A Probabilistic Transformer Architecture for Time-series Analysis**
+Replication code for **[Beyond Attention: A Probabilistic Transformer Architecture for Time-series Analysis](https://arxiv.org/abs/2512.21435)**
 
 Stefano M. Iacus, Haodong Qi, Marcello Carammia and Thomas Juneau
 
 Dynamic Attention (DynAttn) learns how the parameters of a chosen predictive distribution depend on observed history. This repository contains the experiments, statistical analyses and figure scripts for the article and its Supplementary Material.
 
-[Install uv and run the quick checks](#quick-start)
+[Install uv and run the quick checks](#quick-start) · [Cite the paper](#citation)
 
 ## Find an experiment
 
@@ -84,3 +84,18 @@ The California synthetic-control scripts require R with `foreign` and `Synth`. T
 The simulations generate their inputs locally. The applications guide links the public data and gives instructions for offline preparation. The country study requires the Fast Forward participant data from the organisers. Pretrained weights are downloaded on demand at the revisions specified in the code.
 
 Use the short checks in the guides before running full experiments. A complete run includes thousands of separate fits. Some scripts default to CUDA or Apple MPS. Device choice, floating-point precision and package versions can affect numerical results. Use the same environment for paired runs. The scripts write results locally. Use the PDF outputs for manuscript figures.
+
+## Citation
+
+If you use DynAttn or the replication code in your research, please cite the following paper.
+
+```bibtex
+@article{iacus2026beyond,
+  author  = {Iacus, Stefano M. and Qi, Haodong and Carammia, Marcello and Juneau, Thomas},
+  title   = {{Beyond Attention: A Probabilistic Transformer Architecture for Time-series Analysis}},
+  journal = {arXiv preprint arXiv:2512.21435},
+  year    = {2026},
+  doi     = {10.48550/arXiv.2512.21435},
+  url     = {https://arxiv.org/abs/2512.21435}
+}
+```
