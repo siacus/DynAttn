@@ -5,16 +5,15 @@ applications. The conflict risk analysis has its own directory.
 
 ## Inputs
 
-Use the repository's Python environment. COVID preparation additionally
-uses `pyarrow`. The two synthetic-control fits require R with `foreign` and
-`Synth` (version 1.1.10 in the study). Start in the repository root.
+Follow the [quick start](../README.md#quick-start) first. The main uv
+environment includes `pyarrow` for COVID-19 preparation. The two synthetic-control fits
+require R with `foreign` and `Synth` (version 1.1.10 in the study). Start in the repository root.
 
 ```sh
-export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 cd applications
-python prepare.py usbirths
-python prepare.py covid
-python prepare.py california
+uv run --locked python prepare.py usbirths
+uv run --locked python prepare.py covid
+uv run --locked python prepare.py california
 ```
 
 Each command downloads a public file and verifies its SHA-256 digest.
@@ -36,29 +35,31 @@ commands run a short fit on the first series and origin, writing to
 `smoke_results/` separately from the reported experiments.
 
 ```sh
-python score.py usbirths --baseline-only
-python score.py covid --baseline-only
-python applications.py usbirths --model dynattn_direct --smoke
-python applications.py covid --model dynattn_recursive --smoke
+uv run --locked python score.py usbirths --baseline-only
+uv run --locked python score.py covid --baseline-only
+uv run --locked python applications.py usbirths --model dynattn_direct --smoke
+uv run --locked python applications.py covid --model dynattn_recursive --smoke
 ```
 
 Run each complete experiment once per method. The CPU default is portable
 but full sequential training is expensive. Set `device=cuda` for a supported
-CUDA environment. The model-specific libraries load on demand, so the
-commands for different models can run in separate environments. The first
+CUDA environment. The Chronos commands use the separate project in
+`environments/chronos` and write to the same results directory. The first
 foundation-model run fetches the pinned Hugging Face weights identified in
 `models.json` and `foundation.py`. The models use frozen weights.
 
 ```sh
 set -e
 device=cpu
-for model in dynattn_direct dynattn_recursive tft deepar timesfm timestral chronos
+for model in dynattn_direct dynattn_recursive tft deepar timesfm timestral
 do
-  python run_experiment.py --transform levels --max-windows 64 --model "$model" --device "$device"
-  python applications.py covid --model "$model" --device "$device"
+  uv run --locked python run_experiment.py --transform levels --max-windows 64 --model "$model" --device "$device"
+  uv run --locked python applications.py covid --model "$model" --device "$device"
 done
-python score.py usbirths
-python score.py covid
+uv run --locked --project ../environments/chronos python run_experiment.py --transform levels --max-windows 64 --model chronos --device "$device"
+uv run --locked --project ../environments/chronos python applications.py covid --model chronos --device "$device"
+uv run --locked python score.py usbirths
+uv run --locked python score.py covid
 ```
 
 For parallel COVID runs other than Chronos, supply `--shards N --task i`
@@ -101,8 +102,8 @@ and library versions.
 
 ```sh
 cd california
-python fifty_seeds.py
-python plot_scenarios.py
+uv run --locked python fifty_seeds.py
+uv run --locked python plot_scenarios.py
 ```
 
 The pooled model uses pre-intervention covariates and annual log growth.
@@ -115,11 +116,11 @@ from the refitted control below.
 ### Donor-conditioned forecasts
 
 ```sh
-python gate_ablation.py
+uv run --locked python gate_ablation.py
 Rscript causal_scm.R
-python causal_report.py
-python plot_diagnostics.py
-python plot_tobacco_literature.py
+uv run --locked python causal_report.py
+uv run --locked python plot_diagnostics.py
+uv run --locked python plot_tobacco_literature.py
 ```
 
 The script name follows the supplementary index. The retained specification
@@ -138,11 +139,11 @@ remaining controls. The main DynAttn run requires 3,800 fits. The
 additional channel-order check runs two sets of 3,800 fits on CPU.
 
 ```sh
-python jackknife_dynattn.py
+uv run --locked python jackknife_dynattn.py
 Rscript jackknife_scm.R
-python jackknife_order_check.py
-python jackknife_report.py
-python jackknife_figures.py
+uv run --locked python jackknife_order_check.py
+uv run --locked python jackknife_report.py
+uv run --locked python jackknife_figures.py
 ```
 
 The seed files allow the Python fits to resume. For the main results alone,

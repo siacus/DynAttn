@@ -5,8 +5,13 @@ Supplementary Sections S16–S17. The forecast origin is July 2024. The
 evaluation covers August 2024 through July 2025, with a common set of
 191 countries and twelve observations per country.
 
-Run the commands below from this directory. All generated files go under
-the selected work directory. The default is `work/`.
+Follow the [quick start](../README.md#quick-start), then run the following
+from the repository root. Run all remaining commands from inside `conflict/`.
+Generated files go under the selected work directory, which defaults to `work/`.
+
+```bash
+cd conflict
+```
 
 ## Inputs
 
@@ -24,13 +29,10 @@ the extracted data root.
   the map boundaries. The plots use the 2016 boundaries from CShapes 0.6.
 
 Use R with `arrow`, `data.table`, `sf`, `ggplot2`, `patchwork` and `jsonlite`.
-The Python scripts use Python 3.11, NumPy, pandas, SciPy and PyTorch.
-For the comparators install PyTorch Forecasting 1.8.0, Lightning 2.6.6,
-TimesFM 3.0.2, Timestral at commit
-`a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff` and Hugging Face Hub.
-Chronos Forecasting 3.0.0 can be run in a separate Python environment with
-Transformers 5.26.0, Accelerate 1.16.0 and NumPy 2. Use the same pandas
-version throughout (2.3.3 in the experiment) for consistent split hashes.
+The main uv project includes the Python dependencies for preparation,
+local training, TimesFM, Timestral and scoring. Run Chronos in the separate
+uv project as shown below. Both projects pin pandas 2.3.3 for consistent
+split hashes.
 
 The three frozen model checkpoints are fetched on first use and cached by
 Hugging Face Hub. The repository IDs and pinned revisions are recorded in
@@ -41,9 +43,9 @@ Hugging Face Hub. The repository IDs and pinned revisions are recorded in
 ```bash
 export DATA_ROOT=/path/to/extracted/data
 Rscript prepare.R "$DATA_ROOT" work
-python aligned_dynattn.py --smoke --device cpu
-python family_aligned.py --family nb --smoke --device cpu
-python family_aligned.py --family poisson --smoke --device cpu
+uv run --locked python aligned_dynattn.py --smoke --device cpu
+uv run --locked python family_aligned.py --family nb --smoke --device cpu
+uv run --locked python family_aligned.py --family poisson --smoke --device cpu
 ```
 
 The R step harmonizes country identifiers, sums the three fatality
@@ -65,12 +67,13 @@ Each model skips completed country files on restart. Use a fresh work
 directory when changing code or the software environment.
 
 ```bash
-python aligned_dynattn.py
-python family_aligned.py --family nb
-python family_aligned.py --family poisson
-for model in tft deepar timesfm timestral chronos; do
-    python covariate_models.py --model "$model"
+uv run --locked python aligned_dynattn.py
+uv run --locked python family_aligned.py --family nb
+uv run --locked python family_aligned.py --family poisson
+for model in tft deepar timesfm timestral; do
+    uv run --locked python covariate_models.py --model "$model"
 done
+uv run --locked --project ../environments/chronos python covariate_models.py --model chronos
 ```
 
 `compact_aligned.py` contains the country-specific DynAttn trunk and
@@ -90,7 +93,7 @@ inputs are observed at the origin.
 ## Score and plot
 
 ```bash
-python score.py
+uv run --locked python score.py
 Rscript plot_country_nb_severity.R "$DATA_ROOT" work
 Rscript plot_country_nb_expected_months.R "$DATA_ROOT" work
 ```

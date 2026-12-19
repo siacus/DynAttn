@@ -17,3 +17,7 @@
 /nonstationary/local/
 /nonstationary/dynattn/h[579]/
 /nonstationary/foundation/h[579]/
+
+*.egg-info/
+/build/
+/dist/
