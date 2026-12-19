@@ -1,0 +1,9 @@
+/data/
+/smoke_results/
+/results/
+/california/smoking.dta
+/california/scenarios/
+/california/donors/
+/california/jackknife/
+/california/synthetic_control.csv
+/california/tobacco_causal_diagnostics.pdf
